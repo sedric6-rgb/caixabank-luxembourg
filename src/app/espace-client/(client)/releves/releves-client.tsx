@@ -8,11 +8,17 @@ type Transaction = { date: string; description: string; amount: number };
 
 const MONTHS_FR = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 
+function fmtNum(n: number) {
+  const parts = Math.abs(n).toFixed(2).split(".");
+  const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return intPart + "," + parts[1];
+}
 function fmtAmt(n: number) {
-  return Math.abs(n).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return fmtNum(n);
 }
 function fmtSigned(n: number) {
-  return n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const prefix = n < 0 ? "-" : "";
+  return prefix + fmtNum(n);
 }
 
 function parseDate(d: string) {
@@ -425,24 +431,24 @@ export default function RelevesClient({
       </div>
 
       {/* Summary cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6" style={{ fontVariantNumeric: "tabular-nums" }}>
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Solde d&apos;ouverture</p>
-          <p className="text-lg font-bold text-gray-900 mt-1.5">{fmtAmt(summary.periodOpening)}<span className="text-xs font-normal text-gray-400 ml-1">EUR</span></p>
+          <p className="text-[17px] font-bold text-gray-900 mt-1.5">{fmtAmt(summary.periodOpening)} <span className="text-xs font-normal text-gray-400">EUR</span></p>
         </div>
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Mouvements créditeurs</p>
-          <p className="text-lg font-bold text-green-600 mt-1.5">+{fmtAmt(summary.credits)}<span className="text-xs font-normal text-gray-400 ml-1">EUR</span></p>
+          <p className="text-[17px] font-bold text-green-700 mt-1.5">+{fmtAmt(summary.credits)} <span className="text-xs font-normal text-gray-400">EUR</span></p>
           <p className="text-[10px] text-gray-400 mt-0.5">{filteredTxs.filter(t => t.amount >= 0).length} opération{filteredTxs.filter(t => t.amount >= 0).length !== 1 ? "s" : ""}</p>
         </div>
         <div className="bg-white border border-gray-200 rounded-xl p-4">
           <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Mouvements débiteurs</p>
-          <p className="text-lg font-bold text-red-600 mt-1.5">-{fmtAmt(summary.debits)}<span className="text-xs font-normal text-gray-400 ml-1">EUR</span></p>
+          <p className="text-[17px] font-bold text-red-700 mt-1.5">-{fmtAmt(summary.debits)} <span className="text-xs font-normal text-gray-400">EUR</span></p>
           <p className="text-[10px] text-gray-400 mt-0.5">{filteredTxs.filter(t => t.amount < 0).length} opération{filteredTxs.filter(t => t.amount < 0).length !== 1 ? "s" : ""}</p>
         </div>
         <div className="bg-[#001f42] rounded-xl p-4">
           <p className="text-[10px] font-bold text-white/50 uppercase tracking-widest">Solde de clôture</p>
-          <p className="text-lg font-bold text-white mt-1.5">{fmtAmt(summary.periodClosing)}<span className="text-xs font-normal text-white/50 ml-1">EUR</span></p>
+          <p className="text-[17px] font-bold text-white mt-1.5">{fmtAmt(summary.periodClosing)} <span className="text-xs font-normal text-white/50">EUR</span></p>
         </div>
       </div>
 
@@ -481,49 +487,49 @@ export default function RelevesClient({
       </div>
 
       {/* Transactions table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm" style={{ fontVariantNumeric: "tabular-nums" }}>
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full border-collapse">
             <thead>
-              <tr className="bg-gray-50/80 border-b border-gray-200">
-                <th className="text-left px-5 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest w-24">Date</th>
-                <th className="text-left px-5 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Libellé de l&apos;opération</th>
-                <th className="text-right px-5 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest w-28">Débit</th>
-                <th className="text-right px-5 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest w-28">Crédit</th>
-                <th className="text-right px-5 py-3 text-[10px] font-bold text-gray-400 uppercase tracking-widest w-32 hidden sm:table-cell">Solde</th>
+              <tr className="bg-[#001f42]">
+                <th className="text-left px-4 py-2.5 text-[11px] font-bold text-white uppercase tracking-wider w-[90px]">Date</th>
+                <th className="text-left px-4 py-2.5 text-[11px] font-bold text-white uppercase tracking-wider">Description</th>
+                <th className="text-right px-4 py-2.5 text-[11px] font-bold text-white uppercase tracking-wider w-[110px]">Débit</th>
+                <th className="text-right px-4 py-2.5 text-[11px] font-bold text-white uppercase tracking-wider w-[110px]">Crédit</th>
+                <th className="text-right px-4 py-2.5 text-[11px] font-bold text-white uppercase tracking-wider w-[120px] hidden sm:table-cell">Solde</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="text-[13px]">
               {/* Opening balance row */}
-              <tr className="bg-gradient-to-r from-[#faf8f2] to-[#f7f5ee] border-b border-[#e8e2d0]">
-                <td className="px-5 py-2.5 text-xs text-[#8b7d5e]">{getPeriodDates(effectivePeriod).start}</td>
-                <td className="px-5 py-2.5 text-xs font-bold text-[#001f42] tracking-wide">SOLDE D&apos;OUVERTURE</td>
-                <td className="px-5 py-2.5" />
-                <td className="px-5 py-2.5" />
-                <td className="px-5 py-2.5 text-right text-sm font-bold text-[#001f42] tabular-nums hidden sm:table-cell">{fmtAmt(summary.periodOpening)}</td>
+              <tr className="bg-[#f5f3ec] border-b-2 border-[#c5a44e]">
+                <td className="px-4 py-2 text-[#6b5e45] font-medium">{getPeriodDates(effectivePeriod).start}</td>
+                <td className="px-4 py-2 font-bold text-[#001f42]">Solde d&apos;ouverture</td>
+                <td className="px-4 py-2" />
+                <td className="px-4 py-2" />
+                <td className="px-4 py-2 text-right font-bold text-[#001f42] hidden sm:table-cell">{fmtAmt(summary.periodOpening)}</td>
               </tr>
 
               {filteredTxs.map((tx, i) => (
-                <tr key={i} className={`border-b border-gray-100 hover:bg-blue-50/30 transition-colors ${i % 2 === 1 ? "bg-gray-50/40" : ""}`}>
-                  <td className="px-5 py-2.5 text-xs text-gray-500 tabular-nums whitespace-nowrap">{tx.date}</td>
-                  <td className="px-5 py-2.5 text-xs text-gray-800">{tx.description}</td>
-                  <td className="px-5 py-2.5 text-right text-xs font-semibold text-red-600 tabular-nums">{tx.amount < 0 ? fmtAmt(tx.amount) : ""}</td>
-                  <td className="px-5 py-2.5 text-right text-xs font-semibold text-green-600 tabular-nums">{tx.amount >= 0 ? fmtAmt(tx.amount) : ""}</td>
-                  <td className="px-5 py-2.5 text-right text-xs font-bold text-gray-700 tabular-nums hidden sm:table-cell">{fmtAmt(tx.runningBalance)}</td>
+                <tr key={i} className={`border-b border-gray-200 hover:bg-blue-50/40 ${i % 2 === 0 ? "bg-white" : "bg-gray-50/60"}`}>
+                  <td className="px-4 py-[7px] text-gray-600 whitespace-nowrap">{tx.date}</td>
+                  <td className="px-4 py-[7px] text-gray-900">{tx.description}</td>
+                  <td className="px-4 py-[7px] text-right font-medium text-red-700">{tx.amount < 0 ? fmtAmt(tx.amount) : ""}</td>
+                  <td className="px-4 py-[7px] text-right font-medium text-green-700">{tx.amount >= 0 ? fmtAmt(tx.amount) : ""}</td>
+                  <td className="px-4 py-[7px] text-right font-semibold text-gray-800 hidden sm:table-cell">{fmtAmt(tx.runningBalance)}</td>
                 </tr>
               ))}
 
               {filteredTxs.length === 0 && (
-                <tr><td colSpan={5} className="px-5 py-12 text-center text-gray-400 text-sm">Aucune opération sur cette période</td></tr>
+                <tr><td colSpan={5} className="px-4 py-12 text-center text-gray-400 text-sm">Aucune opération sur cette période</td></tr>
               )}
 
               {/* Closing balance row */}
-              <tr className="bg-[#001f42]">
-                <td className="px-5 py-3 text-xs text-white/50">{getPeriodDates(effectivePeriod).end}</td>
-                <td className="px-5 py-3 text-xs font-bold text-white tracking-wide">SOLDE DE CLÔTURE</td>
-                <td className="px-5 py-3" />
-                <td className="px-5 py-3" />
-                <td className="px-5 py-3 text-right text-sm font-bold text-white tabular-nums hidden sm:table-cell">{fmtAmt(summary.periodClosing)}</td>
+              <tr className="bg-[#001f42] border-t-2 border-[#c5a44e]">
+                <td className="px-4 py-2.5 text-white/60 font-medium">{getPeriodDates(effectivePeriod).end}</td>
+                <td className="px-4 py-2.5 font-bold text-white">Solde de clôture</td>
+                <td className="px-4 py-2.5" />
+                <td className="px-4 py-2.5" />
+                <td className="px-4 py-2.5 text-right font-bold text-white text-[14px] hidden sm:table-cell">{fmtAmt(summary.periodClosing)}</td>
               </tr>
             </tbody>
           </table>

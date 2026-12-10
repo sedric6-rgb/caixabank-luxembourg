@@ -25,7 +25,10 @@ interface AccountActionsProps {
 }
 
 function fmtCurrency(n: number, currency = "EUR") {
-  return new Intl.NumberFormat("fr-FR", { style: "currency", currency }).format(n);
+  const parts = Math.abs(n).toFixed(2).split(".");
+  const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const formatted = (n < 0 ? "-" : "") + intPart + "," + parts[1];
+  return `${formatted} ${currency}`;
 }
 
 export default function AccountActions({ accountLabel, accountNumber, clientName, balance, currency, transactions }: AccountActionsProps) {
