@@ -221,12 +221,12 @@ function getRiskProfile(_clientName: string): number {
 /* ------------------------------------------------------------------ */
 
 const PERF_MONTHS = [
-  "Nov 25", "Déc 25", "Jan 26", "Fév 26", "Mar 26",
-  "Avr 26", "Mai 26", "Jun 26", "Jul 26", "Aoû 26", "Sep 26", "Oct 26",
+  "Jan 26", "Fév 26", "Mar 26", "Avr 26", "Mai 26",
+  "Jun 26", "Jul 26", "Aoû 26", "Sep 26", "Oct 26", "Nov 26", "Déc 26",
 ];
 
 function getPortfolioPerf(_clientName: string, totalBalance: number, multiplier = 1.0): number[] {
-  const baseFactors = [0.96, 0.967, 0.978, 0.972, 0.984, 0.993, 0.988, 0.998, 1.002, 0.996, 1.000, 1.002];
+  const baseFactors = [0.978, 0.972, 0.984, 0.993, 0.988, 0.998, 1.002, 0.996, 1.000, 1.002, 1.008, 1.015];
   return baseFactors.map((f, i) => {
     const progress = i / (baseFactors.length - 1);
     const scenarioEffect = 1 + (multiplier - 1) * progress;
@@ -430,7 +430,7 @@ export default function InvestissementsClient({
           <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Investissements</h1>
           <p className="text-sm text-gray-500">Portefeuille de {clientName}</p>
         </div>
-        <span className="text-sm text-gray-400 tabular-nums">4 octobre 2026</span>
+        <span className="text-sm text-gray-400 tabular-nums">10 décembre 2026</span>
       </div>
 
       {/* Tabs */}

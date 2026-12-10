@@ -58,6 +58,7 @@ export interface BankCard {
   monthly_limit: number;
   contactless_enabled: boolean;
   online_payment_enabled: boolean;
+  debit_mode?: string;
 }
 
 export interface BankLoan {
@@ -154,6 +155,8 @@ function getLocalTransactions(accountId: number): BankTransaction[] {
   const acctIdx = (accountId % 100) - 1;
   const c = BANK_CLIENTS.find((cl) => cl.id === clientId);
   if (!c) return [];
+  const account = c.accounts[acctIdx];
+  if (!account || (account.type !== "courant" && account.type !== "professionnel")) return [];
   return c.transactions.map((tx, i) => {
     const isCredit = tx.amount >= 0;
     const parts = tx.desc.split(" — ");
@@ -197,6 +200,7 @@ function getLocalCards(clientId: number): BankCard[] {
     monthly_limit: CARD_LIMITS[card.type] || 5000,
     contactless_enabled: true,
     online_payment_enabled: true,
+    debit_mode: card.debit_mode || "immediat",
   }));
 }
 
