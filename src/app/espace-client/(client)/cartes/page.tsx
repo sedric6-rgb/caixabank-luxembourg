@@ -17,6 +17,7 @@ export default async function CartesPage() {
     status: c.status, limit: c.monthly_limit,
     contactless: c.contactless_enabled, online: c.online_payment_enabled,
     account: "Compte Courant",
+    debitMode: c.debit_mode || "immediat",
   }));
 
   return <CartesClient initialCards={clientCards} clientName={clientName} />;

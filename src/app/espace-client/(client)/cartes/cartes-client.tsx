@@ -5,6 +5,7 @@ import { useState } from "react";
 type Card = {
   id: number; last4: string; type: string; expiry: string;
   status: string; limit: number; contactless: boolean; online: boolean; account: string;
+  debitMode: string;
 };
 
 const CARD_COLORS: Record<string, string> = {
@@ -86,6 +87,7 @@ export default function CartesClient({ initialCards, clientName }: { initialCard
       contactless: false,
       online: true,
       account: cards[0]?.account || "Compte courant",
+      debitMode: "immediat",
     };
     setCards((prev) => [newCard, ...prev]);
     setShowCreateVirtual(false);
@@ -138,6 +140,9 @@ export default function CartesClient({ initialCards, clientName }: { initialCard
                       <div>
                         <p className={`text-xs ${card.type === "Visa Platinum" ? "text-gray-900/60" : "text-white/70"}`}>CaixaBank Luxembourg — Banque Privée</p>
                         <p className="text-sm font-medium mt-1">{card.type}</p>
+                        {card.debitMode === "differe" && (
+                          <span className={`inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full font-semibold ${card.type === "Visa Platinum" ? "bg-gray-900/10 text-gray-900/70" : "bg-white/15 text-white/90"}`}>Débit différé</span>
+                        )}
                       </div>
                       {card.type === "Visa Virtuelle" ? (
                         <svg width="40" height="26" viewBox="0 0 40 26"><rect width="40" height="26" rx="3" fill="white" fillOpacity="0.2"/><text x="4" y="14" fill="white" fontSize="7" fontWeight="bold">VIRTUAL</text></svg>
@@ -181,6 +186,14 @@ export default function CartesClient({ initialCards, clientName }: { initialCard
                       <Toggle label="Paiement sans contact" enabled={card.contactless} disabled={card.status !== "active"} onToggle={() => toggleOption(card.id, "contactless")} />
                     )}
                     <Toggle label="Paiement en ligne" enabled={card.online} disabled={card.status !== "active"} onToggle={() => toggleOption(card.id, "online")} />
+
+                    {/* Debit mode */}
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-700">Mode de débit</span>
+                      <span className={`text-sm font-medium px-3 py-1 rounded-full ${card.debitMode === "differe" ? "bg-blue-50 text-blue-700" : "bg-gray-100 text-gray-600"}`}>
+                        {card.debitMode === "differe" ? "Différé" : "Immédiat"}
+                      </span>
+                    </div>
 
                     {/* PIN */}
                     {card.type !== "Visa Virtuelle" && card.status === "active" && (
