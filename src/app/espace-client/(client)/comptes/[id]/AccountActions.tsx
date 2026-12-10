@@ -121,127 +121,191 @@ export default function AccountActions({ accountLabel, accountNumber, clientName
   function downloadReleve() {
     const doc = new jsPDF();
     const w = doc.internal.pageSize.getWidth();
+    const H = doc.internal.pageSize.getHeight();
     const dateEdition = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    const ref = `REL-${Date.now().toString(36).toUpperCase().slice(-6)}-${accountNumber.replace(/\s/g, "").slice(-4)}`;
+    const ml = 18;
+    const mr = w - 18;
+    const fmtIBAN = (s: string) => s.replace(/\s/g, "").replace(/(.{4})/g, "$1 ").trim();
+    const fmtAmt = (n: number) => Math.abs(n).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function drawHeader() {
+      doc.setFillColor(0, 31, 66);
+      doc.rect(0, 0, w, 30, "F");
+      doc.setFillColor(197, 164, 78);
+      doc.rect(0, 30, w, 1, "F");
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(14);
+      doc.setFont("helvetica", "bold");
+      doc.text("CaixaBank Luxembourg S.A.", ml, 12);
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "normal");
+      doc.text("Banque Privée — Établissement de crédit agréé CSSF", ml, 18);
+      doc.setFontSize(7);
+      doc.text("14, Boulevard Royal — L-2449 Luxembourg", ml, 23);
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "bold");
+      doc.text("RELEVÉ DE COMPTE", mr, 12, { align: "right" });
+      doc.setFontSize(7.5);
+      doc.setFont("helvetica", "normal");
+      doc.text(`Réf. ${ref}`, mr, 18, { align: "right" });
+      doc.text(`Édité le ${dateEdition}`, mr, 23, { align: "right" });
+    }
+
+    function drawFooter(pageNum: number, totalPgs: number) {
+      const fy = H - 12;
+      doc.setDrawColor(197, 164, 78);
+      doc.setLineWidth(0.3);
+      doc.line(ml, fy - 4, mr, fy - 4);
+      doc.setTextColor(140, 140, 140);
+      doc.setFontSize(6);
+      doc.setFont("helvetica", "normal");
+      doc.text("CaixaBank Luxembourg S.A. — R.C.S. Luxembourg B-6307 — Établissement de crédit agréé par la CSSF — Membre du FGDL", w / 2, fy, { align: "center" });
+      doc.text("Ce document est un relevé de compte à caractère informatif.", w / 2, fy + 3.5, { align: "center" });
+      doc.setFontSize(6.5);
+      doc.setFont("helvetica", "bold");
+      doc.text(`${pageNum} / ${totalPgs}`, mr, fy + 3.5, { align: "right" });
+    }
+
+    drawHeader();
+    let y = 38;
+
+    doc.setFontSize(6.5);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(150, 150, 150);
+    doc.text("TITULAIRE", ml, y);
+    doc.text("COMPTE", 115, y);
+    y += 5;
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(0, 31, 66);
+    doc.setFontSize(9);
+    doc.text(clientName, ml, y);
+    doc.text(accountLabel, 115, y);
+    y += 4.5;
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(80, 80, 80);
+    doc.setFontSize(7.5);
+    doc.text(`IBAN : ${fmtIBAN(accountNumber)}`, 115, y);
+    y += 4;
+    doc.text("BIC : CABORLULLUX", 115, y);
+    y += 4;
+    doc.text(`Devise : ${currency}`, 115, y);
+    y += 7;
+
+    doc.setDrawColor(220, 220, 220);
+    doc.setLineWidth(0.2);
+    doc.line(ml, y, mr, y);
+    y += 7;
 
     doc.setFillColor(0, 31, 66);
-    doc.rect(0, 0, w, 40, "F");
-
+    doc.roundedRect(ml, y - 4, mr - ml, 9, 1.5, 1.5, "F");
     doc.setTextColor(255, 255, 255);
-    doc.setFontSize(18);
+    doc.setFontSize(8);
     doc.setFont("helvetica", "bold");
-    doc.text("CaixaBank Luxembourg S.A.", w / 2, 18, { align: "center" });
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "normal");
-    doc.text("Banque Privee", w / 2, 26, { align: "center" });
-    doc.setFontSize(12);
-    doc.text("Releve de compte", w / 2, 35, { align: "center" });
+    doc.text("SOLDE ACTUEL", ml + 4, y + 1.5);
+    doc.text(`${fmtCurrency(balance, currency)}`, mr - 4, y + 1.5, { align: "right" });
+    y += 12;
 
-    let y = 52;
-    doc.setTextColor(0, 0, 0);
-    doc.setFontSize(10);
+    const colDate = ml + 2;
+    const colDesc = ml + 25;
+    const colDebit = mr - 60;
+    const colCredit = mr - 32;
+    const colSolde = mr - 2;
 
-    const addInfo = (label: string, value: string) => {
+    function drawTableHeader(yy: number) {
+      doc.setFillColor(243, 243, 247);
+      doc.rect(ml, yy - 4, mr - ml, 7, "F");
+      doc.setFontSize(6.5);
       doc.setFont("helvetica", "bold");
-      doc.setTextColor(100, 100, 100);
-      doc.text(label, 20, y);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(0, 0, 0);
-      doc.text(value, 70, y);
-      y += 7;
-    };
+      doc.setTextColor(110, 110, 110);
+      doc.text("DATE", colDate, yy);
+      doc.text("LIBELLÉ DE L'OPÉRATION", colDesc, yy);
+      doc.text("DÉBIT", colDebit, yy, { align: "right" });
+      doc.text("CRÉDIT", colCredit, yy, { align: "right" });
+      doc.text("SOLDE", colSolde, yy, { align: "right" });
+      return yy + 5;
+    }
 
-    addInfo("Titulaire", clientName);
-    addInfo("Compte", accountLabel);
-    addInfo("IBAN", accountNumber);
-    addInfo("Solde actuel", fmtCurrency(balance, currency));
-    addInfo("Date", dateEdition);
-    y += 5;
-
-    // Table header
-    const cols = { date: 20, desc: 52, debit: 130, credit: 158, solde: 178 };
-    doc.setFillColor(240, 240, 245);
-    doc.rect(15, y - 5, w - 30, 8, "F");
-    doc.setFontSize(8);
-    doc.setFont("helvetica", "bold");
-    doc.setTextColor(80, 80, 80);
-    doc.text("Date", cols.date, y);
-    doc.text("Description", cols.desc, y);
-    doc.text("Debit", cols.debit, y);
-    doc.text("Credit", cols.credit, y);
-    doc.text("Solde", cols.solde, y);
-    y += 6;
-
+    y = drawTableHeader(y);
+    doc.setFontSize(7);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
 
     let totalDebits = 0;
     let totalCredits = 0;
+    let rowIdx = 0;
 
     for (const tx of transactions) {
-      if (y > 270) {
+      if (y > H - 40) {
         doc.addPage();
-        y = 20;
+        drawHeader();
+        y = 38;
+        y = drawTableHeader(y);
       }
+      if (rowIdx % 2 === 1) {
+        doc.setFillColor(250, 250, 252);
+        doc.rect(ml, y - 3.5, mr - ml, 5.5, "F");
+      }
+      doc.setDrawColor(240, 240, 240);
+      doc.line(ml, y + 2, mr, y + 2);
 
       const date = new Date(tx.executed_at).toLocaleDateString("fr-FR");
-      const desc = tx.description.length > 40 ? tx.description.slice(0, 38) + "..." : tx.description;
+      const desc = tx.description.length > 55 ? tx.description.slice(0, 53) + "..." : tx.description;
 
-      doc.setDrawColor(230, 230, 230);
-      doc.line(15, y + 2, w - 15, y + 2);
-
-      doc.setTextColor(60, 60, 60);
-      doc.text(date, cols.date, y);
-      doc.text(desc, cols.desc, y);
+      doc.setTextColor(80, 80, 80);
+      doc.text(date, colDate, y);
+      doc.setTextColor(40, 40, 40);
+      doc.text(desc, colDesc, y);
 
       if (tx.type === "debit") {
-        doc.setTextColor(200, 30, 30);
-        doc.text(`-${fmtCurrency(tx.amount)}`, cols.debit, y);
+        doc.setTextColor(180, 30, 30);
+        doc.text(fmtAmt(tx.amount), colDebit, y, { align: "right" });
         totalDebits += tx.amount;
       } else {
-        doc.setTextColor(13, 138, 62);
-        doc.text(`+${fmtCurrency(tx.amount)}`, cols.credit, y);
+        doc.setTextColor(13, 110, 50);
+        doc.text(fmtAmt(tx.amount), colCredit, y, { align: "right" });
         totalCredits += tx.amount;
       }
 
-      doc.setTextColor(60, 60, 60);
-      doc.text(fmtCurrency(tx.balance_after), cols.solde, y);
-      y += 7;
+      doc.setTextColor(0, 31, 66);
+      doc.setFont("helvetica", "bold");
+      doc.text(fmtAmt(tx.balance_after), colSolde, y, { align: "right" });
+      doc.setFont("helvetica", "normal");
+      y += 5.5;
+      rowIdx++;
     }
 
     if (transactions.length === 0) {
-      doc.setTextColor(150, 150, 150);
-      doc.text("Aucune operation sur cette periode", w / 2, y + 10, { align: "center" });
+      doc.setTextColor(160, 160, 160);
+      doc.setFontSize(8);
+      doc.text("Aucune opération sur cette période", w / 2, y + 8, { align: "center" });
       y += 20;
     }
 
-    y += 5;
-    if (y > 260) { doc.addPage(); y = 20; }
+    y += 6;
+    if (y > H - 40) { doc.addPage(); drawHeader(); y = 38; }
 
-    doc.setDrawColor(0, 61, 130);
-    doc.setLineWidth(0.5);
-    doc.line(15, y, w - 15, y);
-    y += 8;
-
-    doc.setFontSize(9);
-    doc.setFont("helvetica", "bold");
-    doc.setTextColor(80, 80, 80);
-    doc.text("Total debits :", 20, y);
-    doc.setTextColor(200, 30, 30);
-    doc.text(`-${fmtCurrency(totalDebits)}`, 70, y);
-
-    doc.setTextColor(80, 80, 80);
-    doc.text("Total credits :", 110, y);
-    doc.setTextColor(13, 138, 62);
-    doc.text(`+${fmtCurrency(totalCredits)}`, 155, y);
-
-    y += 15;
-    doc.setTextColor(150, 150, 150);
+    doc.setFillColor(248, 246, 240);
+    doc.roundedRect(ml, y - 4, mr - ml, 14, 2, 2, "F");
+    doc.setDrawColor(230, 225, 210);
+    doc.roundedRect(ml, y - 4, mr - ml, 14, 2, 2, "S");
     doc.setFontSize(7);
+    doc.setTextColor(100, 100, 100);
     doc.setFont("helvetica", "normal");
-    doc.text("CaixaBank Luxembourg S.A. — Etablissement de credit agree par la CSSF. Membre du FGDL.", w / 2, y, { align: "center" });
-    doc.text(`Document genere le ${dateEdition}`, w / 2, y + 5, { align: "center" });
+    doc.text("Total mouvements créditeurs", ml + 4, y + 2);
+    doc.text("Total mouvements débiteurs", ml + 4, y + 9);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(13, 110, 50);
+    doc.text(`+${fmtAmt(totalCredits)} ${currency}`, ml + 68, y + 2);
+    doc.setTextColor(180, 30, 30);
+    doc.text(`-${fmtAmt(totalDebits)} ${currency}`, ml + 68, y + 9);
 
-    doc.save(`Releve_${accountNumber.replace(/\s/g, "").slice(-8)}_${new Date().toISOString().slice(0, 10)}.pdf`);
+    const totalPages = doc.getNumberOfPages();
+    for (let p = 1; p <= totalPages; p++) {
+      doc.setPage(p);
+      drawFooter(p, totalPages);
+    }
+
+    doc.save(`Releve_${ref}_${accountLabel.replace(/\s/g, "_")}.pdf`);
   }
 
   return (

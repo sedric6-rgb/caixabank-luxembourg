@@ -15,11 +15,13 @@ export default async function RelevesPage() {
     id: a.id,
     label: a.label,
     iban: a.account_number,
+    balance: a.balance,
+    type: a.account_type,
   }));
 
   const txsByAccount: Record<number, { date: string; description: string; amount: number }[]> = {};
   for (const a of accounts) {
-    const txs = await getAccountTransactions(a.id, 30);
+    const txs = await getAccountTransactions(a.id, 9999);
     txsByAccount[a.id] = txs.map((tx) => ({
       date: new Date(tx.executed_at).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }),
       description: tx.description,
@@ -27,5 +29,13 @@ export default async function RelevesPage() {
     }));
   }
 
-  return <RelevesClient accounts={accountList} transactionsByAccount={txsByAccount} clientName={clientName} />;
+  return (
+    <RelevesClient
+      accounts={accountList}
+      transactionsByAccount={txsByAccount}
+      clientName={clientName}
+      clientNumber={client?.client_number || ""}
+      clientAddress={client ? `${client.address}, ${client.postal_code} ${client.city}` : ""}
+    />
+  );
 }
