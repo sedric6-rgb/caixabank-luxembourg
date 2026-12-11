@@ -453,42 +453,75 @@ export default function RelevesClient({
       </div>
 
       {/* Statement info bar + download buttons */}
-      <div className="bg-gradient-to-r from-[#faf8f2] to-[#f5f3ec] border border-[#e8e2d0] rounded-xl px-5 py-3.5 mb-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-x-6 gap-y-1.5 text-xs text-gray-600">
-            <div>
-              <span className="font-bold text-gray-800">N° Relevé</span>
-              <p className="font-mono text-[11px] text-[#001f42]">{getStatementRef(effectivePeriod)}</p>
-            </div>
-            <div>
-              <span className="font-bold text-gray-800">Période</span>
-              <p>{getPeriodDates(effectivePeriod).start} — {getPeriodDates(effectivePeriod).end}</p>
-            </div>
-            <div className="col-span-2 sm:col-span-1">
-              <span className="font-bold text-gray-800">IBAN</span>
-              <p className="font-mono text-[11px]">{fmtIBAN(selectedAcct?.iban || "")}</p>
-            </div>
-            <div>
-              <span className="font-bold text-gray-800">BIC</span>
-              <p className="font-mono text-[11px]">CABORLULLUX</p>
-            </div>
+      <div className="bg-gradient-to-r from-[#faf8f2] to-[#f5f3ec] border border-[#e8e2d0] rounded-xl px-4 py-3 mb-6">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs text-gray-600 mb-3">
+          <div>
+            <span className="font-bold text-gray-800">N° Relevé</span>
+            <p className="font-mono text-[11px] text-[#001f42]">{getStatementRef(effectivePeriod)}</p>
           </div>
-          <div className="flex gap-2 shrink-0">
-            <button onClick={downloadPDF} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#001f42] text-white text-xs font-bold hover:bg-[#002d5e] transition-colors shadow-sm">
-              <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M7 2v8M4 7l3 3 3-3M2 12h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              Télécharger PDF
-            </button>
-            <button onClick={exportCSV} className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-xs font-bold hover:bg-gray-50 transition-colors shadow-sm">
-              <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M7 2v8M4 7l3 3 3-3M2 12h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              Exporter CSV
-            </button>
+          <div>
+            <span className="font-bold text-gray-800">Période</span>
+            <p>{getPeriodDates(effectivePeriod).start} — {getPeriodDates(effectivePeriod).end}</p>
           </div>
+          <div className="col-span-2 sm:col-span-1">
+            <span className="font-bold text-gray-800">IBAN</span>
+            <p className="font-mono text-[11px] break-all">{fmtIBAN(selectedAcct?.iban || "")}</p>
+          </div>
+          <div>
+            <span className="font-bold text-gray-800">BIC</span>
+            <p className="font-mono text-[11px]">CABORLULLUX</p>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={downloadPDF} className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#001f42] text-white text-xs font-bold hover:bg-[#002d5e] transition-colors shadow-sm">
+            <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M7 2v8M4 7l3 3 3-3M2 12h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            PDF
+          </button>
+          <button onClick={exportCSV} className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-white border border-gray-300 text-gray-700 text-xs font-bold hover:bg-gray-50 transition-colors shadow-sm">
+            <svg width="14" height="14" fill="none" viewBox="0 0 14 14"><path d="M7 2v8M4 7l3 3 3-3M2 12h10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            CSV
+          </button>
         </div>
       </div>
 
-      {/* Transactions table */}
+      {/* Transactions */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm" style={{ fontVariantNumeric: "tabular-nums" }}>
-        <div className="overflow-x-auto">
+
+        {/* Mobile: card layout */}
+        <div className="md:hidden">
+          <div className="bg-[#f5f3ec] border-b-2 border-[#c5a44e] px-4 py-2.5 flex justify-between items-center">
+            <span className="text-xs font-bold text-[#001f42]">Solde d&apos;ouverture</span>
+            <span className="text-sm font-bold text-[#001f42]">{fmtAmt(summary.periodOpening)} EUR</span>
+          </div>
+          <div className="divide-y divide-gray-100">
+            {filteredTxs.map((tx, i) => (
+              <div key={i} className="px-4 py-3 flex items-center gap-3">
+                <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${tx.amount >= 0 ? "bg-green-50" : "bg-red-50"}`}>
+                  <svg width="14" height="14" fill="none" viewBox="0 0 14 14" stroke={tx.amount >= 0 ? "#15803d" : "#b91c1c"} strokeWidth="2" strokeLinecap="round">
+                    {tx.amount >= 0 ? <path d="M7 11V3M4 6l3-3 3 3" /> : <path d="M7 3v8M4 8l3 3 3-3" />}
+                  </svg>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-gray-900 truncate">{tx.description}</p>
+                  <p className="text-xs text-gray-400 mt-0.5">{tx.date}</p>
+                </div>
+                <p className={`text-sm font-bold shrink-0 ${tx.amount >= 0 ? "text-green-700" : "text-red-700"}`}>
+                  {tx.amount >= 0 ? "+" : "-"}{fmtAmt(tx.amount)}
+                </p>
+              </div>
+            ))}
+            {filteredTxs.length === 0 && (
+              <div className="px-4 py-12 text-center text-gray-400 text-sm">Aucune opération sur cette période</div>
+            )}
+          </div>
+          <div className="bg-[#001f42] border-t-2 border-[#c5a44e] px-4 py-2.5 flex justify-between items-center">
+            <span className="text-xs font-bold text-white">Solde de clôture</span>
+            <span className="text-sm font-bold text-white">{fmtAmt(summary.periodClosing)} EUR</span>
+          </div>
+        </div>
+
+        {/* Desktop: table layout */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full border-collapse">
             <thead>
               <tr className="bg-[#001f42]">
@@ -496,40 +529,35 @@ export default function RelevesClient({
                 <th className="text-left px-4 py-2.5 text-[11px] font-bold text-white uppercase tracking-wider">Description</th>
                 <th className="text-right px-4 py-2.5 text-[11px] font-bold text-white uppercase tracking-wider w-[110px]">Débit</th>
                 <th className="text-right px-4 py-2.5 text-[11px] font-bold text-white uppercase tracking-wider w-[110px]">Crédit</th>
-                <th className="text-right px-4 py-2.5 text-[11px] font-bold text-white uppercase tracking-wider w-[120px] hidden sm:table-cell">Solde</th>
+                <th className="text-right px-4 py-2.5 text-[11px] font-bold text-white uppercase tracking-wider w-[120px]">Solde</th>
               </tr>
             </thead>
             <tbody className="text-[13px]">
-              {/* Opening balance row */}
               <tr className="bg-[#f5f3ec] border-b-2 border-[#c5a44e]">
                 <td className="px-4 py-2 text-[#6b5e45] font-medium">{getPeriodDates(effectivePeriod).start}</td>
                 <td className="px-4 py-2 font-bold text-[#001f42]">Solde d&apos;ouverture</td>
                 <td className="px-4 py-2" />
                 <td className="px-4 py-2" />
-                <td className="px-4 py-2 text-right font-bold text-[#001f42] hidden sm:table-cell">{fmtAmt(summary.periodOpening)}</td>
+                <td className="px-4 py-2 text-right font-bold text-[#001f42]">{fmtAmt(summary.periodOpening)}</td>
               </tr>
-
               {filteredTxs.map((tx, i) => (
                 <tr key={i} className={`border-b border-gray-200 hover:bg-blue-50/40 ${i % 2 === 0 ? "bg-white" : "bg-gray-50/60"}`}>
                   <td className="px-4 py-[7px] text-gray-600 whitespace-nowrap">{tx.date}</td>
                   <td className="px-4 py-[7px] text-gray-900">{tx.description}</td>
                   <td className="px-4 py-[7px] text-right font-medium text-red-700">{tx.amount < 0 ? fmtAmt(tx.amount) : ""}</td>
                   <td className="px-4 py-[7px] text-right font-medium text-green-700">{tx.amount >= 0 ? fmtAmt(tx.amount) : ""}</td>
-                  <td className="px-4 py-[7px] text-right font-semibold text-gray-800 hidden sm:table-cell">{fmtAmt(tx.runningBalance)}</td>
+                  <td className="px-4 py-[7px] text-right font-semibold text-gray-800">{fmtAmt(tx.runningBalance)}</td>
                 </tr>
               ))}
-
               {filteredTxs.length === 0 && (
                 <tr><td colSpan={5} className="px-4 py-12 text-center text-gray-400 text-sm">Aucune opération sur cette période</td></tr>
               )}
-
-              {/* Closing balance row */}
               <tr className="bg-[#001f42] border-t-2 border-[#c5a44e]">
                 <td className="px-4 py-2.5 text-white/60 font-medium">{getPeriodDates(effectivePeriod).end}</td>
                 <td className="px-4 py-2.5 font-bold text-white">Solde de clôture</td>
                 <td className="px-4 py-2.5" />
                 <td className="px-4 py-2.5" />
-                <td className="px-4 py-2.5 text-right font-bold text-white text-[14px] hidden sm:table-cell">{fmtAmt(summary.periodClosing)}</td>
+                <td className="px-4 py-2.5 text-right font-bold text-white text-[14px]">{fmtAmt(summary.periodClosing)}</td>
               </tr>
             </tbody>
           </table>

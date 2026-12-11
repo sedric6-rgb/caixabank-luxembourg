@@ -117,15 +117,59 @@ export default function TransactionsTable({ transactions, currency, accountLabel
         )}
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Mobile: card layout */}
+      <div className="md:hidden divide-y divide-gray-100">
+        {filtered.map((tx) => (
+          <div key={tx.id} className="px-4 py-3 flex items-center gap-3">
+            <div className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${tx.type === "credit" ? "bg-green-50" : "bg-red-50"}`}>
+              <svg width="14" height="14" fill="none" viewBox="0 0 14 14" stroke={tx.type === "credit" ? "#16a34a" : "#dc2626"} strokeWidth="2" strokeLinecap="round">
+                {tx.type === "credit" ? <path d="M7 11V3M4 6l3-3 3 3" /> : <path d="M7 3v8M4 8l3 3 3-3" />}
+              </svg>
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-gray-900 truncate">{tx.description}</p>
+              <p className="text-xs text-gray-400 mt-0.5">{formatDate(tx.executed_at)}{tx.counterparty ? ` · ${tx.counterparty}` : ""}</p>
+            </div>
+            <div className="text-right shrink-0">
+              <p className={`text-sm font-bold ${tx.type === "credit" ? "text-green-600" : "text-red-600"}`}>
+                {tx.type === "credit" ? "+" : "-"}{formatCurrency(tx.amount)}
+              </p>
+            </div>
+            {tx.category === "virement" && (
+              <button
+                title="Justificatif"
+                onClick={() => downloadJustificatif({
+                  type: tx.type === "credit" ? "Virement entrant" : "Virement sortant",
+                  amount: tx.amount, currency,
+                  sourceLabel: tx.type === "credit" ? (tx.counterparty || "—") : (accountLabel || "—"),
+                  sourceIban: tx.type === "credit" ? "—" : (accountIban || "—"),
+                  beneficiaryName: tx.type === "credit" ? (accountLabel || "—") : (tx.counterparty || tx.description),
+                  beneficiaryIban: tx.type === "credit" ? (accountIban || "—") : "—",
+                  motif: tx.description,
+                  date: new Date(tx.executed_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }),
+                })}
+                className="shrink-0 p-1.5 rounded-md text-gray-400 hover:text-[#003d82]"
+              >
+                <svg width="16" height="16" fill="none" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M8 2v8M5 7l3 3 3-3M2 12h12"/></svg>
+              </button>
+            )}
+          </div>
+        ))}
+        {filtered.length === 0 && (
+          <div className="px-4 py-12 text-center text-gray-400 text-sm">Aucune opération trouvée</div>
+        )}
+      </div>
+
+      {/* Desktop: table layout */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-gray-50 border-b border-gray-200">
               <th className="text-left px-6 py-3 font-medium text-gray-500">Date</th>
               <th className="text-left px-6 py-3 font-medium text-gray-500">Description</th>
-              <th className="text-left px-6 py-3 font-medium text-gray-500 hidden md:table-cell">Catégorie</th>
+              <th className="text-left px-6 py-3 font-medium text-gray-500">Catégorie</th>
               <th className="text-right px-6 py-3 font-medium text-gray-500">Montant</th>
-              <th className="text-right px-6 py-3 font-medium text-gray-500 hidden sm:table-cell">Solde après</th>
+              <th className="text-right px-6 py-3 font-medium text-gray-500">Solde après</th>
               <th className="px-3 py-3 w-10"></th>
             </tr>
           </thead>
@@ -137,19 +181,18 @@ export default function TransactionsTable({ transactions, currency, accountLabel
                   <p className="font-medium text-gray-900">{tx.description}</p>
                   {tx.counterparty && <p className="text-xs text-gray-400">{tx.counterparty}</p>}
                 </td>
-                <td className="px-6 py-3 text-gray-500 hidden md:table-cell capitalize">{tx.category.replace(/_/g, " ")}</td>
+                <td className="px-6 py-3 text-gray-500 capitalize">{tx.category.replace(/_/g, " ")}</td>
                 <td className={`px-6 py-3 text-right font-semibold ${tx.type === "credit" ? "text-green-600" : "text-red-600"}`}>
                   {tx.type === "credit" ? "+" : "-"}{formatCurrency(tx.amount)}
                 </td>
-                <td className="px-6 py-3 text-right text-gray-500 hidden sm:table-cell">{formatCurrency(tx.balance_after)}</td>
+                <td className="px-6 py-3 text-right text-gray-500">{formatCurrency(tx.balance_after)}</td>
                 <td className="px-3 py-3 text-center">
                   {tx.category === "virement" && (
                     <button
                       title="Télécharger le justificatif"
                       onClick={() => downloadJustificatif({
                         type: tx.type === "credit" ? "Virement entrant" : "Virement sortant",
-                        amount: tx.amount,
-                        currency,
+                        amount: tx.amount, currency,
                         sourceLabel: tx.type === "credit" ? (tx.counterparty || "—") : (accountLabel || "—"),
                         sourceIban: tx.type === "credit" ? "—" : (accountIban || "—"),
                         beneficiaryName: tx.type === "credit" ? (accountLabel || "—") : (tx.counterparty || tx.description),
