@@ -48,9 +48,9 @@ export default async function ClientLoginPage({ searchParams }: { searchParams: 
             </button>
           </form>
 
-          <div className="mt-6 flex justify-between text-sm">
-            <Link href="/espace-client/mot-de-passe-oublie" className="text-blue-600 hover:underline">Mot de passe oublie ?</Link>
-            <a href="#" className="text-blue-600 hover:underline">Premiere connexion</a>
+          <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-sm">
+            <Link href="/espace-client/mot-de-passe-oublie" className="text-blue-600 hover:underline">Mot de passe oublié ?</Link>
+            <a href="#" className="text-blue-600 hover:underline">Première connexion</a>
           </div>
 
         </div>
