@@ -824,7 +824,7 @@ export const BANK_CLIENTS: ClientRecord[] = shared<ClientRecord>("clients", () =
     email: "servais.mampouya@email.fr", phone: "+33 6 45 78 12 93", date_of_birth: "06/06/1980",
     address: "31 Rue de Varenne", city: "Paris", postal_code: "75007", country: "France",
     id_type: "Passeport", id_number: "CG 4821937", status: "actif", created_at: "10/09/2026",
-    password: "France24",
+    password: "Mafoua75",
     accounts: [
       { label: "Compte Courant", number: "LU72 0019 1014 0000 2300 7304 9100", balance: 357000.00, type: "courant" },
     ],
